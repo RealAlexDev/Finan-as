@@ -1,4 +1,4 @@
-var V="fin-v3",CORE=["./","index.html","manifest.json","icon-192.png","icon-512.png","apple-touch-icon.png"];
+var V="fin-v4",CORE=["./","index.html","manifest.json","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x!=="fin-fonts"}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=new URL(r.url);

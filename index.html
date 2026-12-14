@@ -86,6 +86,7 @@ th:first-child,td:first-child{text-align:left;text-transform:capitalize}
 th{color:var(--mute);font-weight:600}
 td.neg{color:var(--bad)}td.pos{color:var(--ok);font-weight:600}
 .dbt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;padding:12px 14px;border-radius:12px;background:rgba(255,138,115,.14);border-left:4px solid #ff8a73}.dbt small{color:var(--lo);display:block}.dbt b{font-size:1.1rem}
+.dbt.sp{background:rgba(242,193,78,.14);border-left-color:#f2c14e}
 .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button.on{background:var(--k);border-color:var(--k);color:var(--onacc);font-weight:600}
 .rp{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px;background:var(--surf)}
 .rp small{color:var(--mute)}
@@ -249,6 +250,7 @@ if(!S.plan)S.plan={end:(d.getMonth()==11?d.getFullYear()+1:d.getFullYear())+"-12
 function mergeIn(D){function by(a,b){var ids={};a.forEach(function(x){ids[x.id]=1});(b||[]).forEach(function(x){if(!ids[x.id])a.push(x)})}
 by(S.people,D.people);by(S.fixed,D.fixed);by(S.debts,D.debts);
 for(var k in D.months){var s=S.months[k]||(S.months[k]={extras:[],exp:[],saved:0,paid:{}}),o=D.months[k];s.extras=s.extras||[];s.exp=s.exp||[];by(s.extras,o.extras);by(s.exp,o.exp);s.paid=Object.assign({},o.paid||{},s.paid||{});if(!s.saved)s.saved=o.saved||0}}
+function spendStrip(c){var m=M(),paid=sum(c.bills.filter(function(b){return m.paid[b.k]}))+c.var;return '<div class="dbt sp"><div><small>Total gasto no mês (tudo)</small><b>'+R(c.spent)+'</b></div><div><small>Já pago</small><b>'+R(paid)+'</b></div><div><small>Ainda falta pagar</small><b>'+R(c.spent-paid)+'</b></div></div>'}
 function upc(){var a=S.debts.filter(function(x){return diff(x.start,cur)<0});return a.length?'<p class="empty">Começam nos próximos meses: '+a.map(function(x){return esc(x.name)+" ("+x.start.split("-").reverse().join("/")+")"}).join(", ")+'.</p>':""}
 function debtStrip(c){if(!S.debts.length)return"";return '<div class="dbt"><div><small>Total de dívidas que ainda falta pagar</small><b>'+R(c.debtLeft)+'</b></div><div><small>Parcelas deste mês</small><b>'+R(c.deb)+'</b></div><div><small>Última parcela</small><b>'+(c.debtEnd?lab(c.debtEnd):"—")+'</b></div></div>'}
 function render(){var c=calc(),m=M(),bl=c.bills;$("#mes").textContent=lab(cur);
@@ -256,7 +258,7 @@ var den=Math.max(c.incT,c.spent+c.saved,1),free=Math.max(0,c.incT-c.spent-c.save
 var over=c.spent>c.limit&&c.incT>0,neg=[1,2].filter(function(k){return c.left[k]<0});
 $("#hero").innerHTML='<div class="sub">Sobra do mês (ganhos − gastos)</div><div class="big '+(c.left_<0?"neg":"pos")+'">'+R(c.left_)+'</div><div class="sub" style="margin-top:8px">'+R(c.incT)+' de ganhos · '+R(c.spent)+' em contas e gastos</div>'
 +'<div class="two">'+[1,2].map(function(k){return '<div class="per" style="--pc:'+(k==1?"#7be0c3":"#f2c14e")+'"><small>'+PL[k]+'</small><b class="'+(c.left[k]<0?"neg":"pos")+'">'+R(c.left[k])+'</b><small>Entra '+R(c.inc[k])+' · Sai '+R(c.out[k])+'</small></div>'}).join("")+'</div>'
-+debtStrip(c)+ruler(bl)
++spendStrip(c)+debtStrip(c)+ruler(bl)
 +'<div class="bar" role="img" aria-label="Divisão dos ganhos"><i style="width:'+w(c.fix)+';background:#7b98e0"></i><i style="width:'+w(c.deb)+';background:#ff8a73"></i><i style="width:'+w(c.var)+';background:#f2c14e"></i><i style="width:'+w(c.saved)+';background:#3fc1b8"></i><i style="width:'+w(free)+';background:#3a5560"></i></div>'
 +'<div class="leg"><span style="--k:#7b98e0">Fixos '+R(c.fix)+'</span><span style="--k:#ff8a73">Dívidas '+R(c.deb)+'</span><span style="--k:#f2c14e">Dia a dia '+R(c.var)+'</span><span style="--k:#3fc1b8">Guardado '+R(c.saved)+'</span><span style="--k:#3a5560">Livre '+R(free)+'</span></div>'
 +neg.map(function(k){return '<div class="alert bad">O pagamento de '+PL[k].toLowerCase()+' não cobre o que sai dele: faltam '+R(-c.left[k])+'.</div>'}).join("")
